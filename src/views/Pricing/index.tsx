@@ -16,6 +16,8 @@ import {
 import PricingCard from "../../components/Cards/PricingCard";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLoading } from "../../contexts/LoadingContext";
+import { getServices, type ApiService } from "@/lib/servicesApi";
+import type { PCardPropType } from "../../components/Cards/PricingCard";
 
 const categories = {
   branding: "Branding & Identity Design",
@@ -25,6 +27,13 @@ const categories = {
 } as const;
 
 type CatKeys = keyof typeof categories;
+
+const fallbackServices: Array<{ slug: CatKeys; title: string; plans: PCardPropType[] }> = [
+  { slug: "branding", title: categories.branding, plans: [brandingAndIdentityDesign.regular, brandingAndIdentityDesign.standard, brandingAndIdentityDesign.premium] },
+  { slug: "creativeGraphicsDesign", title: categories.creativeGraphicsDesign, plans: [creativeGraphicsDesign.regular, creativeGraphicsDesign.standard, creativeGraphicsDesign.premium] },
+  { slug: "uiUxDesign", title: categories.uiUxDesign, plans: [uiUxDesign.regular, uiUxDesign.standard, uiUxDesign.premium] },
+  { slug: "webDevelopment", title: categories.webDevelopment, plans: [webDevelopment.regular, webDevelopment.standard, webDevelopment.premium] },
+];
 
 const Pricing = (): React.JSX.Element => {
   const auth = useAuth();
@@ -39,17 +48,37 @@ const Pricing = (): React.JSX.Element => {
   const packageType = searchParams.get("packageType") || "";
   const page = hash.slice(1);
 
-  const [activeCatCode, setActiveCatCode] = useState<CatKeys>(
+  const [serviceList, setServiceList] = useState<Array<{ slug: string; title: string; plans: PCardPropType[] }>>(fallbackServices);
+  const [activeCatCode, setActiveCatCode] = useState<string>(
     (page as CatKeys) || "branding",
   );
+
+  useEffect(() => {
+    getServices().then((items: ApiService[]) => {
+      const priced = items.filter((item) => item.plans.length).map((item) => ({
+        slug: item.slug,
+        title: item.title,
+        plans: item.plans.map((plan) => ({
+          serviceSubgroup: plan.subgroup,
+          serviceGroup: plan.serviceGroup || undefined,
+          priceNGN: plan.priceNGN || undefined,
+          priceDollar: plan.priceDollar || undefined,
+          label: plan.label,
+          packageDeal: plan.packageDeal,
+          packageType: plan.packageType,
+        })),
+      }));
+      if (priced.length) setServiceList(priced);
+    }).catch(() => undefined);
+  }, []);
 
   // Keep the selected category in sync with the URL hash, e.g.
   // /pricing#webDevelopment.
   useEffect(() => {
-    if (page && page in categories) {
-      setActiveCatCode(page as CatKeys);
+    if (page && serviceList.some((item) => item.slug === page)) {
+      setActiveCatCode(page);
     }
-  }, [page]);
+  }, [page, serviceList]);
 
   useEffect(() => {
     updateDashStatus(false);
@@ -79,20 +108,7 @@ const Pricing = (): React.JSX.Element => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  let catObj = brandingAndIdentityDesign;
-  switch (activeCatCode) {
-    case "webDevelopment":
-      catObj = webDevelopment;
-      break;
-    case "creativeGraphicsDesign":
-      catObj = creativeGraphicsDesign;
-      break;
-    case "uiUxDesign":
-      catObj = uiUxDesign;
-      break;
-    default:
-      catObj = brandingAndIdentityDesign;
-  }
+  const activeService = serviceList.find((item) => item.slug === activeCatCode) || serviceList[0];
 
   return (
     <main className="relative overflow-hidden bg-white pb-20 font-sans text-ink">
@@ -127,16 +143,15 @@ const Pricing = (): React.JSX.Element => {
             aria-label="Service categories"
             className="flex w-full max-w-3xl gap-1 overflow-x-auto rounded-full border border-black/[0.06] bg-white p-1.5 shadow-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {(Object.entries(categories) as Array<[CatKeys, string]>).map(
-              ([code, label]) => {
-                const active = activeCatCode === code;
+            {serviceList.map((service) => {
+                const active = activeCatCode === service.slug;
                 return (
                   <button
-                    key={code}
+                    key={service.slug}
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setActiveCatCode(code)}
+                    onClick={() => setActiveCatCode(service.slug)}
                     className={cn(
                       "flex-1 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors sm:text-sm",
                       active
@@ -144,18 +159,17 @@ const Pricing = (): React.JSX.Element => {
                         : "text-ink-muted hover:bg-surface-secondary hover:text-royal-ink",
                     )}
                   >
-                    {label}
+                    {service.title}
                   </button>
                 );
-              },
-            )}
+              })}
           </div>
         </div>
 
         <div className="mt-10 text-center">
           <h2 className="font-quicksand text-[20px] font-semibold tracking-[-0.01em] text-royal-ink">
             Pricing for{" "}
-            <span className="text-royal">{categories[activeCatCode]}</span>
+            <span className="text-royal">{activeService.title}</span>
           </h2>
           <p className="mt-1 text-[13px] text-ink-subdued">
             One-time project pricing. Every plan includes a discovery session.
@@ -163,7 +177,7 @@ const Pricing = (): React.JSX.Element => {
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {[catObj.regular, catObj.standard, catObj.premium].map((plan) => (
+          {activeService.plans.map((plan) => (
             <PricingCard
               key={plan.packageType}
               serviceSubgroup={plan.serviceSubgroup}

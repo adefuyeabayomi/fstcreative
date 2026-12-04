@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { BlogCardProp, FeaturedCard } from "../../components/BlogCard/BlogCardMain";
 import { useDash } from "../../contexts/DashContext";
 import { Button } from "@/components/ui/Button";
 import { widthControlClass } from "@/styles/widthControl";
 import { cn } from "@/lib/cn";
 import { blogPosts } from "@/data/blogPosts";
+import type { DynamicBlogPost } from "@/lib/sanityBlog";
 
 import blogImgTemp from "../../assets/images/Leonardo_Kino_XL_Picture_the_Mona_Lisa_as_a_cyberpunk_hacker_i_4 1.png";
 
@@ -40,7 +42,7 @@ const categoryLabels: Record<string, string> = {
   stories: "Short Stories",
 };
 
-export default function Blog(): React.JSX.Element {
+export default function Blog({ dynamicPosts = [] }: { dynamicPosts?: DynamicBlogPost[] }): React.JSX.Element {
   const [activeCat, setActiveCat] = useState("all");
   const router = useRouter();
   const { updateDashStatus } = useDash();
@@ -205,6 +207,15 @@ export default function Blog(): React.JSX.Element {
             </aside>
           </div>
         </section>
+
+        {dynamicPosts.length > 0 && <section className="mt-16 border-t border-slate-200 pt-12">
+          <div className="max-w-2xl"><span className="text-xs font-semibold uppercase tracking-[0.14em] text-royal">From our newsroom</span><h2 className="mt-3 font-quicksand text-3xl font-semibold text-royal-ink">More to explore</h2><p className="mt-2 text-sm leading-6 text-slate-600">Fresh perspectives and practical ideas from the Five & Six Technologies team.</p></div>
+          <div className="mt-8 space-y-12">{dynamicPosts.reduce<Array<{ category: DynamicBlogPost["categories"][number]; posts: DynamicBlogPost[] }>>((groups, post) => { post.categories.forEach((category) => { const existing = groups.find((group) => group.category._id === category._id); if (existing) existing.posts.push(post); else groups.push({ category, posts: dynamicPosts.filter((item) => item.categories.some((candidate) => candidate._id === category._id)) }); }); return groups; }, []).map(({ category, posts }) => {
+            const visible = posts.slice(0, 3);
+            const remaining = Math.max(posts.length - visible.length, 0);
+            return <section key={category._id}><div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="font-quicksand text-2xl font-semibold text-royal-ink">{category.title}</h3><p className="mt-1 text-sm text-slate-500">{category.description || `Ideas and updates about ${category.title.toLowerCase()}.`}</p></div><Link href={`/blog/category/${category.slug || category.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="text-sm font-semibold text-royal no-underline">View more in this category ({remaining}) →</Link></div><div className="mt-4 grid gap-5 md:grid-cols-3">{visible.map((post) => <Link key={post._id} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-container border border-slate-200 bg-white no-underline shadow-card transition-shadow hover:shadow-floating">{post.featuredImage?.url && <img src={post.featuredImage.url} alt={post.featuredImage.alt || ""} className="aspect-[1.5] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />}<div className="p-5"><p className="text-xs font-semibold uppercase tracking-wide text-royal">{post.readingTime || 5} min read</p><h4 className="mt-2 font-quicksand text-lg font-semibold leading-snug text-royal-ink">{post.title}</h4><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{post.excerpt}</p></div></Link>)}</div></section>;
+          })}</div>
+        </section>}
       </div>
     </main>
   );

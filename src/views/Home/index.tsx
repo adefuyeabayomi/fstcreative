@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -28,16 +28,20 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { blogPosts } from "@/data/blogPosts";
 import { useDash } from "../../contexts/DashContext";
+import { getServices, type ApiService } from "@/lib/servicesApi";
 
-const services: Array<{
+const fallbackServices: Array<{
   title: string;
+  description?: string;
   group: string | null;
+  href?: string;
   cta: string;
   points: string[];
   image: { src: string };
 }> = [
   {
     title: "Branding & Identity Design",
+    description: "Build a distinctive and consistent brand identity for every touchpoint.",
     group: "branding",
     cta: "See service plans",
     image: service1,
@@ -51,6 +55,7 @@ const services: Array<{
   },
   {
     title: "Creative Graphics Design",
+    description: "Create high-impact visuals for campaigns, platforms, print and digital engagement.",
     group: "creativeGraphicsDesign",
     cta: "See service plans",
     image: service2,
@@ -62,6 +67,7 @@ const services: Array<{
   },
   {
     title: "UI/UX Design",
+    description: "Turn ideas into clear, usable and scalable digital product experiences.",
     group: "uiUxDesign",
     cta: "See service plans",
     image: service3,
@@ -74,6 +80,7 @@ const services: Array<{
   },
   {
     title: "Web Development",
+    description: "Launch secure, accessible websites connected to the tools your business needs.",
     group: "webDevelopment",
     cta: "See service plans",
     image: service4,
@@ -86,6 +93,7 @@ const services: Array<{
   },
   {
     title: "Design and Coding Classes",
+    description: "Build practical design and coding skills through guided, hands-on learning.",
     group: null,
     cta: "Register for a bootcamp",
     image: service4,
@@ -123,6 +131,8 @@ export default function Home(): React.JSX.Element {
   const router = useRouter();
   const hash = useHash();
   const { updateDashStatus } = useDash();
+  const [services, setServices] = useState<typeof fallbackServices>([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
 
   useEffect(() => {
     updateDashStatus(false);
@@ -140,6 +150,20 @@ export default function Home(): React.JSX.Element {
     else if (hash === "#contact") scrollTo("#contact");
     else window.scrollTo(0, 0);
   }, [hash]);
+
+  useEffect(() => {
+    getServices().then((items: ApiService[]) => {
+      if (items.length) setServices(items.map((item) => ({
+        title: item.title,
+        description: item.description || undefined,
+        group: item.slug,
+        href: item.ctaHref || undefined,
+        cta: item.ctaLabel,
+        points: item.points,
+        image: { src: item.imageUrl },
+      })));
+    }).catch(() => setServices(fallbackServices)).finally(() => setServicesLoading(false));
+  }, []);
 
   return (
     <main id="home" className="overflow-hidden bg-white text-royal-ink">
@@ -259,7 +283,16 @@ export default function Home(): React.JSX.Element {
             </div>
 
             <div className="mt-12 space-y-14 lg:space-y-20">
-              {services.map((service, index) => {
+              {servicesLoading ? Array.from({ length: 5 }).map((_, index) => {
+                const reversed = index % 2 === 1;
+                return <div key={`service-skeleton-${index}`} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14" aria-hidden="true">
+                  <div className={cn("space-y-4", reversed ? "lg:order-2" : "lg:order-1")}>
+                    <div className="h-7 w-2/3 animate-pulse rounded-control bg-slate-200" />
+                    <div className="space-y-2.5 pt-2"><div className="h-4 w-full animate-pulse rounded-control bg-slate-200" /><div className="h-4 w-11/12 animate-pulse rounded-control bg-slate-200" /><div className="h-4 w-4/5 animate-pulse rounded-control bg-slate-200" /><div className="h-10 w-36 animate-pulse rounded-pill bg-slate-200" /></div>
+                  </div>
+                  <div className={cn("h-64 animate-pulse rounded-container bg-slate-200", reversed ? "lg:order-1" : "lg:order-2")} />
+                </div>;
+              }) : services.map((service, index) => {
                 const reversed = index % 2 === 1;
                 return (
                   <div
@@ -275,6 +308,7 @@ export default function Home(): React.JSX.Element {
                       <h3 className="font-quicksand text-[21px] font-semibold text-royal-ink sm:text-[23px]">
                         {service.title}
                       </h3>
+                      {service.description && <p className="mt-2 text-[14px] leading-6 text-ink-muted">{service.description}</p>}
 
                       <ul className="mt-4 list-none space-y-2.5 text-left">
                         {service.points.map((point) => (
@@ -297,7 +331,9 @@ export default function Home(): React.JSX.Element {
                           variant="royalOutline"
                           shape="pill"
                           onClick={() =>
-                            service.group
+                            service.href
+                              ? router.push(service.href)
+                              : service.group
                               ? router.push(`/pricing#${service.group}`)
                               : router.push("/bootcamps")
                           }
