@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useDashboardPage } from "@/hooks/useDashboardPage";
 import { useAuth } from "@/contexts/AuthContext";
-import { userAuthApi } from "@/api/userAuth";
+import { authServices, showRequestError, toast } from "@/lib/services";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -46,13 +46,14 @@ export default function AccountSettings(): React.JSX.Element {
 
     setSaving(true);
     try {
-      await userAuthApi.changePassword(oldPassword, newPassword);
+      await authServices.changePassword(oldPassword, newPassword);
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setSuccess("Password updated successfully.");
+      toast.success("Password updated successfully.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not change password.");
+      showRequestError(err, "Could not change password.");
     } finally {
       setSaving(false);
     }

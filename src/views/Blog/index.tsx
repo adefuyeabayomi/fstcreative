@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { widthControlClass } from "@/styles/widthControl";
 import { cn } from "@/lib/cn";
 import { blogPosts } from "@/data/blogPosts";
-import type { DynamicBlogPost } from "@/lib/sanityBlog";
+import type { DynamicBlogPost } from "@/lib/services";
 
 import blogImgTemp from "../../assets/images/Leonardo_Kino_XL_Picture_the_Mona_Lisa_as_a_cyberpunk_hacker_i_4 1.png";
 

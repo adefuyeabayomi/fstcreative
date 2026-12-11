@@ -14,7 +14,7 @@ export default function ChatPage(): React.JSX.Element {
   useEffect(() => {
     updateDashStatus(false);
     if (socket) {
-      socket.on("message", (message: string) => {
+      socket.on("message", (message) => {
         setMessages((previous) => [...previous, message]);
       });
     }

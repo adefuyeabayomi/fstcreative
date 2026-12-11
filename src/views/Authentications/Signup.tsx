@@ -16,7 +16,7 @@ import {
   UserIcon,
 } from "@/components/ui/icons";
 import { useAuth } from "@/contexts/AuthContext";
-import { userAuthApi } from "@/api/userAuth";
+import { authServices, showRequestError, toast } from "@/lib/services";
 import { emailIsValid, passwordIsValid } from "@/utils/validation";
 
 type Step = "details" | "otp";
@@ -74,7 +74,7 @@ export default function SignUp(): React.JSX.Element {
       setOtp("");
       setInfo(`Enter the 6-digit code sent to ${email}.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create your account.");
+      showRequestError(err, "Could not create your account.");
     } finally {
       setSubmitting(false);
     }
@@ -92,7 +92,7 @@ export default function SignUp(): React.JSX.Element {
       await auth.verifyEmail(email, otp);
       finishSignup();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed.");
+      showRequestError(err, "Verification failed.");
     } finally {
       setSubmitting(false);
     }
@@ -101,10 +101,11 @@ export default function SignUp(): React.JSX.Element {
   async function resendCode() {
     setError(null);
     try {
-      await userAuthApi.resendOtp(email, "verify_email");
+      await authServices.resendOtp(email, "verify_email");
+      toast.success("A new verification code has been sent.");
       setInfo("A new verification code has been sent.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not resend the code.");
+      showRequestError(err, "Could not resend the code.");
     }
   }
 
@@ -115,7 +116,7 @@ export default function SignUp(): React.JSX.Element {
       await auth.googleSignIn(idToken);
       finishSignup();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-up failed.");
+      showRequestError(err, "Google sign-up failed.");
     } finally {
       setSubmitting(false);
     }

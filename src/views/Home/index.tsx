@@ -28,7 +28,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { blogPosts } from "@/data/blogPosts";
 import { useDash } from "../../contexts/DashContext";
-import { getServices, type ApiService } from "@/lib/servicesApi";
+import { getServices, type ApiService } from "@/lib/services";
 
 const fallbackServices: Array<{
   title: string;

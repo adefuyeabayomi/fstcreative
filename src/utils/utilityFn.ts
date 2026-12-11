@@ -1,16 +1,3 @@
-import axios from "axios";
-
-export async function getRandomText() {
-  try {
-    const response = await axios.get(
-      "https://random-data-api.com/api/lorem_ipsum/random_lorem_ipsum",
-    );
-    return response.data.paragraphs[0];
-  } catch (error) {
-    console.error("Error fetching random text:", error);
-  }
-}
-
 export function capitalizeString(str: string): string {
   if (!str) return str; // Handle empty strings gracefully
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();

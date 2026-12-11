@@ -6,12 +6,16 @@ import React, {
   useState,
   ReactNode,
 } from "react";
-import { io, Socket } from "socket.io-client";
-let backendUrl = "http://localhost:8080";
+import { type Socket } from "socket.io-client";
+import {
+  closeRealtimeConnection,
+  createRealtimeConnection,
+  type RealtimeEvents,
+} from "@/lib/services";
 
 // Define the shape of the context value
 interface SocketContextType {
-  socket: Socket | null;
+  socket: Socket<RealtimeEvents, RealtimeEvents> | null;
 }
 
 // Create a context with an initial value of null
@@ -37,13 +41,13 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
   useEffect(() => {
     // Initialize the socket connection
-    const socketInstance: Socket = io(backendUrl); // Update with your server URL
+    const socketInstance = createRealtimeConnection();
 
     setSocket(socketInstance);
 
     // Clean up the connection when the component unmounts
     return () => {
-      socketInstance.disconnect();
+      closeRealtimeConnection(socketInstance);
     };
   }, []);
 

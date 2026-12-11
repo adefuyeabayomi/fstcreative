@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getDynamicPost } from "@/lib/sanityBlog";
+import { getDynamicPost } from "@/lib/services";
 import { DynamicBlogSections } from "@/components/DynamicBlog/DynamicBlogSections";
 import { widthControlClass } from "@/styles/widthControl";
 

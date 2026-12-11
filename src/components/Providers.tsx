@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { SocketProvider } from "@/contexts/SocketContext";
 import { LoadingContextProvider } from "@/contexts/LoadingContext";
 import { DashProvider } from "@/contexts/DashContext";
+import { Toaster } from "sonner";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           </LoadingContextProvider>
         </SocketProvider>
       </AuthProvider>
+      <Toaster position="top-right" richColors />
     </Provider>
   );
 }

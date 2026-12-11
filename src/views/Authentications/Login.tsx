@@ -10,7 +10,7 @@ import { AuthSplitLayout } from "@/components/ui/AuthSplitLayout";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { ArrowRightIcon, LockIcon, MailIcon, ShieldIcon } from "@/components/ui/icons";
 import { useAuth } from "@/contexts/AuthContext";
-import { userAuthApi } from "@/api/userAuth";
+import { authServices, showRequestError, toast } from "@/lib/services";
 import { emailIsValid, passwordIsValid } from "@/utils/validation";
 
 type Step = "credentials" | "otp";
@@ -64,7 +64,7 @@ export default function Login(): React.JSX.Element {
         finishLogin();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to sign in.");
+      showRequestError(err, "Unable to sign in.");
     } finally {
       setSubmitting(false);
     }
@@ -82,7 +82,7 @@ export default function Login(): React.JSX.Element {
       await auth.verifyOtp(email, otp);
       finishLogin();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed.");
+      showRequestError(err, "Verification failed.");
     } finally {
       setSubmitting(false);
     }
@@ -91,10 +91,11 @@ export default function Login(): React.JSX.Element {
   async function resendCode() {
     setError(null);
     try {
-      await userAuthApi.resendOtp(email, "login");
+      await authServices.resendOtp(email, "login");
+      toast.success("A new verification code has been sent.");
       setInfo("A new verification code has been sent.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not resend the code.");
+      showRequestError(err, "Could not resend the code.");
     }
   }
 
@@ -105,7 +106,7 @@ export default function Login(): React.JSX.Element {
       await auth.googleSignIn(idToken);
       finishLogin();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-in failed.");
+      showRequestError(err, "Google sign-in failed.");
     } finally {
       setSubmitting(false);
     }

@@ -22,10 +22,3 @@ export type ApiService = {
   sortOrder: number;
   plans: ServicePlan[];
 };
-
-export async function getServices(): Promise<ApiService[]> {
-  const response = await fetch("/api/v1/services", { cache: "no-store" });
-  if (!response.ok) throw new Error("Unable to load services");
-  const body = (await response.json()) as { data?: { services?: ApiService[] } };
-  return body.data?.services || [];
-}

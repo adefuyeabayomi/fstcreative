@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { BlogSection } from "@/lib/sanityBlog";
+import type { BlogSection } from "@/lib/services";
 
 function PortableText({ blocks }: { blocks: Array<Record<string, unknown>> }) {
   return <div className="space-y-3 text-[15px] leading-7 text-slate-700">{blocks.map((block, index) => {

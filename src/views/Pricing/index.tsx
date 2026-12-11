@@ -16,7 +16,7 @@ import {
 import PricingCard from "../../components/Cards/PricingCard";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLoading } from "../../contexts/LoadingContext";
-import { getServices, type ApiService } from "@/lib/servicesApi";
+import { getServices, type ApiService } from "@/lib/services";
 import type { PCardPropType } from "../../components/Cards/PricingCard";
 
 const categories = {

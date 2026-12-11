@@ -1,6 +1,5 @@
 import Page from "@/views/Blog";
-import { getDynamicPosts } from "@/lib/sanityBlog";
-import type { DynamicBlogPost } from "@/lib/sanityBlog";
+import { getDynamicPosts, type DynamicBlogPost } from "@/lib/services";
 
 export const metadata = {
   title: "Blog",

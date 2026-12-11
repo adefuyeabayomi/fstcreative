@@ -15,6 +15,7 @@ import {
   ShieldIcon,
 } from "@/components/ui/icons";
 import { useAuth } from "@/contexts/AuthContext";
+import { showRequestError } from "@/lib/services";
 import { emailIsValid } from "@/utils/validation";
 
 type Step = "email" | "reset" | "done";
@@ -55,7 +56,7 @@ export default function ForgotPassword(): React.JSX.Element {
       setOtp("");
       setInfo(message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send the code.");
+      showRequestError(err, "Could not send the code.");
     } finally {
       setSubmitting(false);
     }
@@ -81,7 +82,7 @@ export default function ForgotPassword(): React.JSX.Element {
       await auth.resetPassword(email, otp, newPassword);
       setStep("done");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not reset the password.");
+      showRequestError(err, "Could not reset the password.");
     } finally {
       setSubmitting(false);
     }
@@ -93,7 +94,7 @@ export default function ForgotPassword(): React.JSX.Element {
       const message = await auth.forgotPassword(email);
       setInfo(message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not resend the code.");
+      showRequestError(err, "Could not resend the code.");
     }
   }
 

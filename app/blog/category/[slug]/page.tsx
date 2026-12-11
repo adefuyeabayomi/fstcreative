@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getDynamicCategory } from "@/lib/sanityBlog";
+import { getDynamicCategory } from "@/lib/services";
 import { widthControlClass } from "@/styles/widthControl";
 
 export default async function DynamicBlogCategoryPage({ params }: { params: { slug: string } }) {

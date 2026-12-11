@@ -8,7 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { userAuthApi, type SessionUser } from "@/api/userAuth";
+import { authServices, type SessionUser } from "@/lib/services";
 
 export type { SessionUser };
 
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     (async () => {
       try {
-        const session = await userAuthApi.me();
+        const session = await authServices.getCurrentUser();
         if (!cancelled) setUser(session.user);
       } catch {
         if (!cancelled) setUser(null);
@@ -74,33 +74,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const result = await userAuthApi.login(email, password);
+    const result = await authServices.login(email, password);
     // The backend always requires the emailed OTP for password sign-in.
     return { requiresOtp: result.requiresOtp !== false };
   }, []);
 
   const verifyOtp = useCallback(async (email: string, otp: string) => {
-    const session = await userAuthApi.verifyOtp(email, otp);
+    const session = await authServices.verifyOtp(email, otp);
     setUser(session.user);
   }, []);
 
   const register = useCallback(async (input: RegisterInput) => {
-    await userAuthApi.register(input);
+    await authServices.register(input);
   }, []);
 
   const verifyEmail = useCallback(async (email: string, otp: string) => {
-    const session = await userAuthApi.verifyEmail(email, otp);
+    const session = await authServices.verifyEmail(email, otp);
     setUser(session.user);
   }, []);
 
   const googleSignIn = useCallback(async (idToken: string) => {
-    const session = await userAuthApi.google(idToken);
+    const session = await authServices.google(idToken);
     setUser(session.user);
   }, []);
 
   const logout = useCallback(async () => {
     try {
-      await userAuthApi.logout();
+      await authServices.logout();
     } finally {
       setUser(null);
     }
@@ -108,7 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const session = await userAuthApi.me();
+      const session = await authServices.getCurrentUser();
       setUser(session.user);
     } catch {
       setUser(null);
@@ -116,13 +116,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const forgotPassword = useCallback(async (email: string) => {
-    const result = await userAuthApi.forgotPassword(email);
+    const result = await authServices.forgotPassword(email);
     return result.message;
   }, []);
 
   const resetPassword = useCallback(
     async (email: string, otp: string, newPassword: string) => {
-      const result = await userAuthApi.resetPassword(email, otp, newPassword);
+      const result = await authServices.resetPassword(email, otp, newPassword);
       return result.message;
     },
     [],
