@@ -1,5 +1,5 @@
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "";
-console.log("API_BASE_URL:", API_BASE_URL);
+
 export const USER_AUTH_BASE_PATH = "/api/v1/user-auth";
 export const USER_AUTH_REFRESH_PATH = `${USER_AUTH_BASE_PATH}/refresh`;
 
