@@ -315,6 +315,18 @@ export function Header(): React.JSX.Element {
                     </Link>
                   </li>
                 ))}
+                {auth.isAuthenticated && !isDash && (
+                  <li>
+                    <Link
+                      href="/dashboard"
+                      onClick={close}
+                      className="flex items-center gap-3 border-b border-neutral-200 py-3 font-semibold text-royal-link transition-colors hover:text-royal"
+                    >
+                      <img src={iconHome.src} alt="" className={`${iconClass} opacity-80`} />
+                      My Dashboard
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>

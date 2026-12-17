@@ -26,9 +26,8 @@ import { useHash } from "@/hooks/useHash";
 import { widthControlClass } from "@/styles/widthControl";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
-import { blogPosts } from "@/data/blogPosts";
 import { useDash } from "../../contexts/DashContext";
-import { getServices, type ApiService } from "@/lib/services";
+import { getDynamicPosts, getServices, type ApiService, type DynamicBlogPost } from "@/lib/services";
 
 const fallbackServices: Array<{
   title: string;
@@ -133,6 +132,7 @@ export default function Home(): React.JSX.Element {
   const { updateDashStatus } = useDash();
   const [services, setServices] = useState<typeof fallbackServices>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
+  const [blogPosts, setBlogPosts] = useState<DynamicBlogPost[]>([]);
 
   useEffect(() => {
     updateDashStatus(false);
@@ -167,6 +167,12 @@ export default function Home(): React.JSX.Element {
         image: { src: item.imageUrl },
       })));
     }).catch(() => setServices(fallbackServices)).finally(() => setServicesLoading(false));
+  }, []);
+
+  useEffect(() => {
+    getDynamicPosts()
+      .then((posts) => setBlogPosts(posts))
+      .catch(() => setBlogPosts([]));
   }, []);
 
   return (
@@ -464,28 +470,34 @@ export default function Home(): React.JSX.Element {
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {blogPosts.slice(0, 4).map((post) => (
                 <Link
-                  key={post.linkPath}
-                  href={post.linkPath}
+                  key={post._id}
+                  href={`/blog/${post.slug}`}
                   className="group no-underline"
                 >
                   <article className="flex h-full flex-col overflow-hidden rounded-container border border-white/70 bg-white shadow-card transition-shadow hover:shadow-floating">
                     <div className="overflow-hidden rounded-card">
-                      <img
-                        src={post.image.src}
-                        alt={post.title}
-                        className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
+                      {post.featuredImage?.url ? (
+                        <img
+                          src={post.featuredImage.url}
+                          alt={post.featuredImage.alt || post.title}
+                          className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div className="flex h-44 items-center justify-center bg-surface-canvas text-xs text-ink-subdued">
+                          Five &amp; Six Technologies
+                        </div>
+                      )}
                     </div>
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.1em]">
-                        <span className="text-royal">{post.category}</span>
-                        <span className="text-ink-subdued">{post.duration}</span>
+                        <span className="text-royal">{post.categories[0]?.title || "News"}</span>
+                        <span className="text-ink-subdued">{post.readingTime || 5} min read</span>
                       </div>
                       <h3 className="mt-2 font-quicksand text-[16px] font-semibold leading-snug text-royal-ink">
                         {post.title}
                       </h3>
                       <p className="mt-2 line-clamp-3 text-[13px] leading-6 text-ink-muted">
-                        {post.highlightText}
+                        {post.excerpt}
                       </p>
                       <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13px] font-semibold text-royal">
                         Read more
