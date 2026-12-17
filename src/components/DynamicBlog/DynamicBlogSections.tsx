@@ -55,7 +55,23 @@ function renderSpans(block: PortableBlock, lineIndex?: number) {
 }
 
 function lineCount(block: PortableBlock) {
+  // Some older Portable Text entries stored each list line as an unmarked
+  // child span instead of putting the lines in one span separated by \n.
+  if (
+    (block.children || []).length > 1 &&
+    block.children?.every((span) => !(span.marks || []).length && !span.text?.includes("\n"))
+  ) {
+    return block.children.length;
+  }
   return Math.max(1, ...(block.children || []).map((span) => (span.text || "").split("\n").length));
+}
+
+function listLineText(block: PortableBlock, lineIndex: number) {
+  const children = block.children || [];
+  const legacyChildLines =
+    children.length > 1 &&
+    children.every((span) => !(span.marks || []).length && !span.text?.includes("\n"));
+  return legacyChildLines ? children[lineIndex]?.text || "" : undefined;
 }
 
 function blockText(block: PortableBlock) {
@@ -119,9 +135,12 @@ function PortableText({ blocks }: { blocks: Array<Record<string, unknown>> }) {
         const item = portableBlocks[index];
         for (let lineIndex = 0; lineIndex < lineCount(item); lineIndex += 1) {
           const isRawMarkdown = !item.listItem;
+          const legacyLine = listLineText(item, lineIndex);
           items.push(
             <li key={`${item._key || index}-${lineIndex}`}>
-              {isRawMarkdown
+              {legacyLine !== undefined
+                ? legacyLine
+                : isRawMarkdown
                 ? (blockText(item).split("\n").filter((line) => line.trim())[lineIndex] || "").replace(/^([-*]|\d+\.)\s+/, "")
                 : renderSpans(item, lineIndex)}
             </li>,
