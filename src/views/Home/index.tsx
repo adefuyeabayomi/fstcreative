@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
   faCheck,
+  faChevronLeft,
+  faChevronRight,
   faLocationArrow,
   faStarHalfStroke,
 } from "@fortawesome/free-solid-svg-icons";
@@ -27,7 +29,8 @@ import { widthControlClass } from "@/styles/widthControl";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { useDash } from "../../contexts/DashContext";
-import { getDynamicPosts, getServices, type ApiService, type DynamicBlogPost } from "@/lib/services";
+import { getServices, type ApiService, type DynamicBlogPost } from "@/lib/services";
+import { BlogPostCard } from "@/components/BlogCard/BlogCardMain";
 
 const fallbackServices: Array<{
   title: string;
@@ -126,13 +129,21 @@ const contactChannels = [
   },
 ];
 
-export default function Home(): React.JSX.Element {
+export default function Home({ initialBlogPosts = [] }: { initialBlogPosts?: DynamicBlogPost[] }): React.JSX.Element {
   const router = useRouter();
   const hash = useHash();
   const { updateDashStatus } = useDash();
   const [services, setServices] = useState<typeof fallbackServices>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
-  const [blogPosts, setBlogPosts] = useState<DynamicBlogPost[]>([]);
+  const blogPosts = initialBlogPosts;
+  const blogCarouselRef = useRef<HTMLDivElement>(null);
+
+  const moveBlogCarousel = (direction: "next" | "previous") => {
+    blogCarouselRef.current?.scrollBy({
+      left: blogCarouselRef.current.clientWidth * (direction === "next" ? 1 : -1),
+      behavior: "smooth",
+    });
+  };
 
   useEffect(() => {
     updateDashStatus(false);
@@ -167,12 +178,6 @@ export default function Home(): React.JSX.Element {
         image: { src: item.imageUrl },
       })));
     }).catch(() => setServices(fallbackServices)).finally(() => setServicesLoading(false));
-  }, []);
-
-  useEffect(() => {
-    getDynamicPosts()
-      .then((posts) => setBlogPosts(posts))
-      .catch(() => setBlogPosts([]));
   }, []);
 
   return (
@@ -467,49 +472,24 @@ export default function Home(): React.JSX.Element {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {blogPosts.slice(0, 4).map((post) => (
-                <Link
-                  key={post._id}
-                  href={`/blog/${post.slug}`}
-                  className="group no-underline"
-                >
-                  <article className="flex h-full flex-col overflow-hidden rounded-container border border-white/70 bg-white shadow-card transition-shadow hover:shadow-floating">
-                    <div className="overflow-hidden rounded-card">
-                      {post.featuredImage?.url ? (
-                        <img
-                          src={post.featuredImage.url}
-                          alt={post.featuredImage.alt || post.title}
-                          className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="flex h-44 items-center justify-center bg-surface-canvas text-xs text-ink-subdued">
-                          Five &amp; Six Technologies
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <div className="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.1em]">
-                        <span className="text-royal">{post.categories[0]?.title || "News"}</span>
-                        <span className="text-ink-subdued">{post.readingTime || 5} min read</span>
-                      </div>
-                      <h3 className="mt-2 font-quicksand text-[16px] font-semibold leading-snug text-royal-ink">
-                        {post.title}
-                      </h3>
-                      <p className="mt-2 line-clamp-3 text-[13px] leading-6 text-ink-muted">
-                        {post.excerpt}
-                      </p>
-                      <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13px] font-semibold text-royal">
-                        Read more
-                        <FontAwesomeIcon
-                          icon={faArrowRight}
-                          className="h-3 w-3 transition-transform group-hover:translate-x-0.5"
-                        />
-                      </span>
-                    </div>
-                  </article>
-                </Link>
-              ))}
+            <div className="relative mt-10">
+              {blogPosts.length > 3 && (
+                <div className="mb-4 flex justify-end gap-2">
+                  <button type="button" aria-label="Previous blog posts" onClick={() => moveBlogCarousel("previous")} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-royal transition-colors hover:bg-brand-tint/60">
+                    <FontAwesomeIcon icon={faChevronLeft} className="h-3.5 w-3.5" />
+                  </button>
+                  <button type="button" aria-label="Next blog posts" onClick={() => moveBlogCarousel("next")} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-royal transition-colors hover:bg-brand-tint/60">
+                    <FontAwesomeIcon icon={faChevronRight} className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+              <div ref={blogCarouselRef} className="flex snap-x snap-mandatory gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {blogPosts.slice(0, 6).map((post) => (
+                  <div key={post._id} className="w-full shrink-0 snap-start sm:w-[calc((100%_-_1.25rem)/2)] lg:w-[calc((100%_-_2.5rem)/3)]">
+                    <BlogPostCard post={post} />
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="mt-8 flex justify-center">

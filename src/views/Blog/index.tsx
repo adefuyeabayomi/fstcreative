@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FeaturedCard, formatPublishedDate } from "../../components/BlogCard/BlogCardMain";
+import { BlogPostCard, FeaturedCard } from "../../components/BlogCard/BlogCardMain";
 import { useDash } from "../../contexts/DashContext";
 import { widthControlClass } from "@/styles/widthControl";
 import { cn } from "@/lib/cn";
@@ -170,37 +170,7 @@ export default function Blog({ dynamicPosts = [] }: { dynamicPosts?: DynamicBlog
                 </h2>
                 <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {latestPosts.map((post) => (
-                    <Link
-                      key={post._id}
-                      href={`/blog/${post.slug}`}
-                      className="group overflow-hidden rounded-container border border-slate-200 bg-white no-underline shadow-card transition-shadow hover:shadow-floating"
-                    >
-                      <div className="aspect-[1.5] overflow-hidden">{postImage(post)}</div>
-                      <div className="p-5">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-royal">
-                          {post.categories[0]?.title || "News"}
-                        </p>
-                        <h3 className="mt-2 font-quicksand text-lg font-semibold leading-snug text-royal-ink">
-                          {post.title}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
-                          {post.excerpt}
-                        </p>
-                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-royal-ink">
-                              {post.author?.title || "Five & Six Technologies"}
-                            </p>
-                            <p className="mt-1 text-xs text-slate-500">
-                              {post.readingTime || 5} min read · {formatPublishedDate(post.publishedAt)}
-                            </p>
-                          </div>
-                          <span className="shrink-0 text-sm font-semibold text-royal">
-                            Read more →
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
+                    <BlogPostCard key={post._id} post={post} />
                   ))}
                 </div>
               </section>
@@ -237,39 +207,7 @@ export default function Blog({ dynamicPosts = [] }: { dynamicPosts?: DynamicBlog
                       </div>
                       <div className="mt-4 grid gap-5 md:grid-cols-3">
                         {visiblePosts.map((post) => (
-                          <Link
-                            key={post._id}
-                            href={`/blog/${post.slug}`}
-                            className="group overflow-hidden rounded-container border border-slate-200 bg-white no-underline shadow-card transition-shadow hover:shadow-floating"
-                          >
-                            <div className="aspect-[1.5] overflow-hidden">
-                              {postImage(post)}
-                            </div>
-                            <div className="p-5">
-                              <p className="text-xs font-semibold uppercase tracking-wide text-royal">
-                                {post.categories[0]?.title || "News"}
-                              </p>
-                              <h3 className="mt-2 font-quicksand text-lg font-semibold leading-snug text-royal-ink">
-                                {post.title}
-                              </h3>
-                              <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
-                                {post.excerpt}
-                              </p>
-                              <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                                <div className="min-w-0">
-                                  <p className="truncate text-xs font-semibold text-royal-ink">
-                                    {post.author?.title || "Five & Six Technologies"}
-                                  </p>
-                                  <p className="mt-1 text-xs text-slate-500">
-                                    {post.readingTime || 5} min read · {formatPublishedDate(post.publishedAt)}
-                                  </p>
-                                </div>
-                                <span className="shrink-0 text-sm font-semibold text-royal">
-                                  Read more →
-                                </span>
-                              </div>
-                            </div>
-                          </Link>
+                          <BlogPostCard key={post._id} post={post} />
                         ))}
                       </div>
                     </section>

@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronCircleRight } from "@fortawesome/free-solid-svg-icons/faChevronCircleRight";
 import avatar from "../../assets/images/avatar.png";
 import { cn } from "@/lib/cn";
+import type { DynamicBlogPost } from "@/lib/services";
 
 export interface BlogCardProp {
   title: string;
@@ -132,6 +133,49 @@ export const FeaturedCard = ({
     </article>
   );
 };
+
+export function BlogPostCard({ post }: { post: DynamicBlogPost }) {
+  return (
+    <Link
+      href={`/blog/${post.slug}`}
+      className="group flex h-full flex-col overflow-hidden rounded-container border border-slate-200 bg-white no-underline shadow-card transition-shadow hover:shadow-floating"
+    >
+      <div className="aspect-[1.5] overflow-hidden bg-surface-canvas">
+        {post.featuredImage?.url ? (
+          <img
+            src={post.featuredImage.url}
+            alt={post.featuredImage.alt || post.title}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-xs text-ink-subdued">
+            Five &amp; Six Technologies
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-royal">
+          {post.categories[0]?.title || "News"}
+        </p>
+        <h3 className="mt-2 font-quicksand text-lg font-semibold leading-snug text-royal-ink">
+          {post.title}
+        </h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-royal-ink">
+              {post.author?.title || "Five & Six Technologies"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {post.readingTime || 5} min read · {formatPublishedDate(post.publishedAt)}
+            </p>
+          </div>
+          <span className="shrink-0 text-sm font-semibold text-royal">Read more →</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
 
 export const Placeholder = () => <div className="h-24 rounded-card bg-surface-secondary" />;
 
