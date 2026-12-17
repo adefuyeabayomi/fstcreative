@@ -16,6 +16,7 @@ import {
   webDevelopment,
 } from "./fstprices";
 import PricingCard from "../../components/Cards/PricingCard";
+import { PricingServiceSelector } from "@/components/Pricing/PricingServiceSelector";
 import { getServices, type ApiService } from "@/lib/services";
 import type { PCardPropType } from "../../components/Cards/PricingCard";
 
@@ -161,46 +162,11 @@ const Pricing = (): React.JSX.Element => {
           </p>
         </div>
 
-        {/* Category selector */}
-        <div className="mt-8 flex justify-center">
-          <div
-            role="tablist"
-            aria-label="Service categories"
-            className="flex w-full max-w-3xl gap-1 overflow-x-auto rounded-full border border-black/[0.06] bg-white p-1.5 shadow-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {serviceList.map((service) => {
-              const active = activeCatCode === service.slug;
-              const count = service.id ? selection.selectedForService(service.id).length : 0;
-              return (
-                <button
-                  key={service.slug}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveCatCode(service.slug)}
-                  className={cn(
-                    "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors sm:text-sm",
-                    active
-                      ? "bg-royal text-white shadow-card"
-                      : "text-ink-muted hover:bg-surface-secondary hover:text-royal-ink",
-                  )}
-                >
-                  {service.title}
-                  {count > 0 && (
-                    <span
-                      className={cn(
-                        "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold",
-                        active ? "bg-white/20 text-white" : "bg-royal/10 text-royal",
-                      )}
-                    >
-                      {count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <PricingServiceSelector
+          services={serviceList}
+          value={activeCatCode}
+          onChange={setActiveCatCode}
+        />
 
         <div className="mt-10 text-center">
           <h2 className="font-quicksand text-[20px] font-semibold tracking-[-0.01em] text-royal-ink">
