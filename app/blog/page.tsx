@@ -6,11 +6,6 @@ export const metadata = {
 };
 
 export default async function Route() {
-  let posts: DynamicBlogPost[] = [];
-  try {
-    posts = await getDynamicPosts();
-  } catch {
-    // The static blog remains available if Sanity is temporarily unavailable.
-  }
+  const posts: DynamicBlogPost[] = await getDynamicPosts();
   return <Page dynamicPosts={posts} />;
 }

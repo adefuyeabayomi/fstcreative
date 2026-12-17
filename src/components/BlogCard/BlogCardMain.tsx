@@ -48,6 +48,19 @@ interface BCardProps {
   image: React.JSX.Element;
   cat: string;
   duration: string;
+  authorName?: string;
+  publishedAt?: string;
+}
+
+export function formatPublishedDate(value?: string) {
+  if (!value) return "Recently published";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Recently published";
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
 }
 
 export const FeaturedCard = ({
@@ -58,6 +71,8 @@ export const FeaturedCard = ({
   image,
   cat,
   duration,
+  authorName = "Five & Six Technologies",
+  publishedAt,
 }: BCardProps) => {
   return (
     <article
@@ -80,31 +95,37 @@ export const FeaturedCard = ({
           <Link href={linkPath} className="no-underline">
             <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wide">
               <span className="text-royal">{feature ? "Featured" : cat}</span>
-              <span className="text-slate-400">{duration} read</span>
+              <span className="text-slate-400">{duration} min read</span>
             </div>
 
             <h6 className="mt-3 font-quicksand text-lg font-semibold leading-snug text-royal-ink">
               {title}
             </h6>
 
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              {highlightText}{" "}
-              <span className="font-semibold text-royal">...Read more.</span>
+            <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
+              {highlightText}
             </p>
           </Link>
 
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-5 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
+            <div className="flex min-w-0 items-center gap-3">
             <img
               src={avatar.src}
-              alt="Adefuye Abayomi"
+              alt={authorName}
               className="h-11 w-11 rounded-full object-cover"
             />
-            <div>
-              <p className="text-sm font-semibold text-royal-ink">Adefuye Abayomi</p>
-              <p className="text-xs text-slate-500">
-                Creative Designer at Five and Six Technologies
-              </p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-royal-ink">{authorName}</p>
+              <p className="text-xs text-slate-500">{formatPublishedDate(publishedAt)}</p>
             </div>
+            </div>
+            <Link
+              href={linkPath}
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-royal no-underline transition-colors hover:text-royal-dark"
+            >
+              Read more
+              <FontAwesomeIcon icon={faChevronCircleRight} className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       </div>
