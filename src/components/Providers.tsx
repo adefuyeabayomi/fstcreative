@@ -7,17 +7,20 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { SocketProvider } from "@/contexts/SocketContext";
 import { LoadingContextProvider } from "@/contexts/LoadingContext";
 import { DashProvider } from "@/contexts/DashContext";
+import { SelectionProvider } from "@/contexts/SelectionContext";
 import { Toaster } from "sonner";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <Provider store={store}>
       <AuthProvider>
-        <SocketProvider>
-          <LoadingContextProvider>
-            <DashProvider>{children}</DashProvider>
-          </LoadingContextProvider>
-        </SocketProvider>
+        <SelectionProvider>
+          <SocketProvider>
+            <LoadingContextProvider>
+              <DashProvider>{children}</DashProvider>
+            </LoadingContextProvider>
+          </SocketProvider>
+        </SelectionProvider>
       </AuthProvider>
       <Toaster position="top-right" richColors />
     </Provider>

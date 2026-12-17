@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer/Footer";
 import { SideBar } from "@/components/sidebar";
 import { useDash } from "@/contexts/DashContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { SelectionTray } from "@/components/Pricing/SelectionTray";
 
 const AUTH_ROUTES = [
   "/login",
@@ -83,6 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="h-6" />
       <main>{children}</main>
       <Footer />
+      <SelectionTray />
     </>
   );
 }

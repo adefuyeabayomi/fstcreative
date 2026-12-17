@@ -43,7 +43,7 @@ const fallbackServices: Array<{
     title: "Branding & Identity Design",
     description: "Build a distinctive and consistent brand identity for every touchpoint.",
     group: "branding",
-    cta: "See service plans",
+    cta: "Explore packages",
     image: service1,
     points: [
       "Strategic brand development",
@@ -57,7 +57,7 @@ const fallbackServices: Array<{
     title: "Creative Graphics Design",
     description: "Create high-impact visuals for campaigns, platforms, print and digital engagement.",
     group: "creativeGraphicsDesign",
-    cta: "See service plans",
+    cta: "View service options",
     image: service2,
     points: [
       "High-impact poster and flyer designs for events, products and campaigns",
@@ -69,7 +69,7 @@ const fallbackServices: Array<{
     title: "UI/UX Design",
     description: "Turn ideas into clear, usable and scalable digital product experiences.",
     group: "uiUxDesign",
-    cta: "See service plans",
+    cta: "Explore packages",
     image: service3,
     points: [
       "Full user research — surveys, interviews and journey maps",
@@ -82,7 +82,7 @@ const fallbackServices: Array<{
     title: "Web Development",
     description: "Launch secure, accessible websites connected to the tools your business needs.",
     group: "webDevelopment",
-    cta: "See service plans",
+    cta: "View service options",
     image: service4,
     points: [
       "Accessible, user-friendly website design",
@@ -158,7 +158,11 @@ export default function Home(): React.JSX.Element {
         description: item.description || undefined,
         group: item.slug,
         href: item.ctaHref || undefined,
-        cta: item.ctaLabel,
+        cta: /see service plans/i.test(item.ctaLabel)
+          ? "Explore packages"
+          : /choose a plan/i.test(item.ctaLabel)
+            ? "View service options"
+            : item.ctaLabel,
         points: item.points,
         image: { src: item.imageUrl },
       })));
